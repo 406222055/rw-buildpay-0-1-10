@@ -385,6 +385,33 @@ textarea:focus {
   opacity: 0.62;
 }
 
+.timeline-filter {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.timeline-filter label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  flex: 1;
+  max-width: 220px;
+}
+
+.timeline-filter select {
+  padding: 7px 8px;
+  font-size: 13px;
+}
+
+.timeline-empty {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .timeline {
   display: grid;
   gap: 10px;

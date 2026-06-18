@@ -1,7 +1,9 @@
 const state = {
   data: null,
   selectedProjectId: "",
-  selectedUserId: "u-contractor"
+  selectedUserId: "u-contractor",
+  filterType: "",
+  filterActor: ""
 };
 
 const els = {
@@ -12,6 +14,8 @@ const els = {
   flow: document.querySelector("#flow"),
   updatedAt: document.querySelector("#updatedAt"),
   timeline: document.querySelector("#timeline"),
+  filterType: document.querySelector("#filterType"),
+  filterActor: document.querySelector("#filterActor"),
   toast: document.querySelector("#toast"),
   reloadBtn: document.querySelector("#reloadBtn"),
   progressForm: document.querySelector("#progressForm"),
@@ -158,9 +162,30 @@ function renderFlow(project) {
 
 function renderTimeline(project) {
   const events = [...project.events].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const types = [...new Set(events.map(e => e.type))];
+  const actors = [...new Set(events.map(e => e.actor))];
+
+  els.filterType.innerHTML = `<option value="">全部类型</option>` + types.map(t => `<option value="${t}">${t}</option>`).join("");
+  els.filterActor.innerHTML = `<option value="">全部操作人</option>` + actors.map(a => `<option value="${a}">${a}</option>`).join("");
+
+  els.filterType.value = state.filterType;
+  els.filterActor.value = state.filterActor;
+
+  const filtered = events.filter(e => {
+    if (state.filterType && e.type !== state.filterType) return false;
+    if (state.filterActor && e.actor !== state.filterActor) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    els.timeline.innerHTML = `<div class="timeline-empty">没有符合筛选条件的记录</div>`;
+    return;
+  }
+
   els.timeline.innerHTML = `
     <div class="timeline">
-      ${events
+      ${filtered
         .map(event => `
           <div class="event">
             <strong>${event.type}</strong>
@@ -246,7 +271,19 @@ function bindEvents() {
     const card = event.target.closest("[data-project-id]");
     if (!card) return;
     state.selectedProjectId = card.dataset.projectId;
+    state.filterType = "";
+    state.filterActor = "";
     render();
+  });
+
+  els.filterType.addEventListener("change", event => {
+    state.filterType = event.target.value;
+    renderTimeline(currentProject());
+  });
+
+  els.filterActor.addEventListener("change", event => {
+    state.filterActor = event.target.value;
+    renderTimeline(currentProject());
   });
 
   els.progressForm.addEventListener("submit", async event => {
